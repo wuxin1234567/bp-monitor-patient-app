@@ -1,4 +1,5 @@
 // Home: latest reading, alerts and today's tasks.
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../api.dart';
 import '../helpers.dart';
@@ -12,13 +13,22 @@ class HomeTab extends StatefulWidget {
 }
 
 class _HomeTabState extends State<HomeTab> {
-  Map<String, dynamic>? data;
+    Map<String, dynamic>? data;
   String? error;
+  Timer? timer;
 
   @override
   void initState() {
     super.initState();
     load();
+    // refresh every 30 seconds, so a resolved alert disappears by itself
+    timer = Timer.periodic(const Duration(seconds: 30), (_) => load());
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
   }
 
   Future<void> load() async {
